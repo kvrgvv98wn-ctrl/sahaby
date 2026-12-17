@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#075e54">
+<title>صحابي</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#e5ddd5;color:#111}
+header{background:#075e54;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header b{font-size:22px}header small{display:block;opacity:.9}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-size:15px}
+.primary{background:#25d366;color:#063b2e;font-weight:700;width:100%}
+.ghost{background:rgba(255,255,255,.18);color:#fff}
+.card{background:#fff;border-radius:16px;padding:18px;margin:18px auto;max-width:430px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+label{display:block;margin:12px 0 5px;font-weight:700}
+input{width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px}
+.tabs{display:flex;gap:8px;margin-bottom:8px}.tabs button{flex:1;background:#eee}.tabs button.on{background:#075e54;color:#fff}
+.note{font-size:13px;color:#555;line-height:1.7}.err{color:#b00020;min-height:20px;font-weight:700}
+.row{display:flex;gap:12px;align-items:center;background:#fff;padding:13px 16px;border-bottom:1px solid #e3e3e3;width:100%;text-align:right;border-radius:0}
+.av{width:48px;height:48px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}
+.meta{flex:1}.meta small{color:#666;display:block}
+#chat{display:none;flex-direction:column;height:calc(100dvh - 64px)}
+#msgs{flex:1;overflow:auto;padding:14px}
+.bubble{max-width:80%;padding:8px 11px;border-radius:10px;margin:7px 0;line-height:1.5;box-shadow:0 1px 1px rgba(0,0,0,.15);word-wrap:break-word}
+.out{background:#dcf8c6;margin-right:auto}.in{background:#fff;margin-left:auto}
+.who{font-size:12px;color:#075e54;font-weight:700}.tm{font-size:11px;color:#777;text-align:left}
+.bubble img{max-width:100%;border-radius:8px}.bubble audio{width:230px;max-width:100%}
+.bar{display:flex;gap:7px;padding:9px;background:#f0f0f0;align-items:center}
+.bar input{flex:1;border-radius:22px}.round{width:46px;height:46px;border-radius:50%;background:#25d366;color:#fff;font-size:19px;flex:none;padding:0}
+.iconbtn{background:#e7f6ee;font-size:19px;width:44px;height:44px;border-radius:50%;padding:0;flex:none}
+#callui{display:none;position:fixed;inset:0;background:#0b2e29;color:#fff;z-index:20;text-align:center;padding:24px}
+#remote{width:100%;max-height:62dvh;background:#000;border-radius:16px}
+#local{width:110px;border-radius:12px;position:absolute;bottom:120px;left:18px;border:2px solid #fff}
+.callbtns{display:flex;justify-content:center;gap:14px;margin-top:18px}
+.callbtns button{width:60px;height:60px;border-radius:50%;font-size:24px}
+.end{background:#e53935;color:#fff}.ok{background:#25d366;color:#fff}.ctl{background:#ffffff33;color:#fff}
+.hidden{display:none!important}
+#stories{display:flex;gap:12px;overflow-x:auto;padding:14px;background:#fff;border-bottom:1px solid #e3e3e3}
+.story{text-align:center;background:none;padding:0;flex:none;width:66px}
+.story .ring{width:58px;height:58px;border-radius:50%;border:3px solid #25d366;display:flex;align-items:center;justify-content:center;font-size:24px;background:#e7f6ee;margin:auto}
+.story small{display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#storyView{display:none;position:fixed;inset:0;background:#000;color:#fff;z-index:25;padding:22px;text-align:center}
+#storyView img{max-width:100%;max-height:72dvh;border-radius:14px}
+#storyView .txt{font-size:28px;line-height:1.6;padding:60px 10px}
+.reactbar{margin-top:5px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.reactbar button{background:#ffffffaa;border-radius:14px;padding:2px 8px;font-size:14px}
+#lock{display:none;position:fixed;inset:0;background:#075e54;color:#fff;z-index:30;padding:30px;text-align:center}
+#lock input{max-width:240px;margin:14px auto;text-align:center;font-size:22px;letter-spacing:6px}
+</style>
+</head>
+<body>
+<header>
+  <div><b>صحابي</b><small>شات خاص مشفر طرف-لطرف بين محمد وصحابه بس 🔒</small></div>
+  <div>
+    <button class="ghost hidden" id="keyBtn">🔑 مفاتيحي</button>
+    <button class="ghost hidden" id="lockBtn">🔒 القفل</button>
+    <button class="ghost hidden" id="adminBtn">الدعوات</button>
+    <button class="ghost hidden" id="logoutBtn">خروج</button>
+  </div>
+</header>
+
+<section id="setup" class="card hidden">
+  <h2>إعداد «صحابي» أول مرة ⚙️</h2>
+  <p class="note">دي خطوة محمد بس أول مرة. «صحابي» ليه مشروع Supabase منفصل خاص بيه بس، وملوش أي علاقة بأي تطبيق تاني.<br>
+  من مشروع Supabase الجديد بتاع «صحابي»: <b>Settings → API</b>، وانسخ الحاجتين دول والصقهم هنا:</p>
+  <label>Project URL</label>
+  <input id="cfgUrl" dir="ltr" placeholder="https://xxxx.supabase.co" autocomplete="off" autocapitalize="none">
+  <label>anon public key</label>
+  <input id="cfgKey" dir="ltr" placeholder="eyJ... أو sb_publishable_..." autocomplete="off" autocapitalize="none">
+  <p class="err" id="cfgErr"></p>
+  <button class="primary" id="cfgSave">احفظ وابدأ</button>
+  <p class="note">المفتاح ده مفتاح عام (anon) ومسموح يظهر في التطبيق، الحماية الحقيقية من قاعدة البيانات نفسها. <b>ما تحطش هنا أبداً مفتاح service_role السري.</b><br>
+  بعد الحفظ، من زرار «الدعوات» هتلاقي «انسخ لينك الدعوة» — ابعت اللينك ده لصحابك وهما مش هيحتاجوا يعملوا الإعداد ده.</p>
+</section>
+
+<section id="auth" class="card hidden">
+  <div class="tabs">
+    <button id="tabLogin" class="on">تسجيل دخول</button>
+    <button id="tabReg">حساب جديد</button>
+  </div>
+  <div id="regFields" class="hidden">
+    <label>اسمك اللي هيظهر لصحابك</label>
+    <input id="displayName" autocomplete="name" placeholder="مثال: أحمد">
+  </div>
+  <label>اسم المستخدم (إنجليزي وحروف صغيرة)</label>
+  <input id="username" autocomplete="username" autocapitalize="none" placeholder="ahmed_1">
+  <label>كلمة السر</label>
+  <input id="password" type="password" autocomplete="current-password">
+  <div id="codeField" class="hidden">
+    <label>الكود</label>
+    <input id="code" placeholder="كود الدعوة من محمد">
+    <p class="note">الصاحب بيكتب كود الدعوة وبعدين يستنى موافقة محمد. محمد نفسه بيكتب كود المالك أول مرة بس.</p>
+  </div>
+  <p class="err" id="authErr"></p>
+  <button class="primary" id="authBtn">دخول</button>
+  <p class="note">الدخول من غير رقم تليفون خالص. محدش يقدر يدخل غير بكود دعوة وموافقة محمد.<br>🔒 الرسايل والصور والفويس والستوري بتتشفر على جهازك قبل ما تتبعت (تشفير طرف-لطرف)، والسيرفر بيخزن نص مشفر بس وما يقدرش يقراها. مفتاحك الخاص بيضل على جهازك — لو ضاع الجهاز أو اتمسح المتصفح من غير نسخة احتياطية، الرسايل القديمة مش هتتفتح تاني.</p>
+</section>
+
+<section id="pending" class="card hidden">
+  <h2>طلبك وصل ✅</h2>
+  <p>استنى محمد يوافق عليك، وبعدين افتح التطبيق تاني وسجّل دخول.</p>
+  <button class="primary" onclick="checkMe()">جرّب تاني</button>
+</section>
+
+<section id="home" class="hidden">
+  <div id="stories"></div>
+  <button class="row" onclick="openChat(null,'لمة الصحاب')">
+    <span class="av">👥</span><span class="meta"><b>لمة الصحاب</b><small>الجروب كله هنا</small></span>
+  </button>
+  <div id="friends"></div>
+  <p class="note" style="padding:14px">🔒 كل الرسايل والصور والفويس والستوري مشفرة طرف-لطرف على الأجهزة. المكالمات مشفرة في النقل بين الجهازين (WebRTC) وبتشتغل وانت فاتح التطبيق. مفيش إشعارات والتطبيق مقفول. اعمل نسخة احتياطية من مفتاحك من زرار «🔑 مفاتيحي» فوق.</p>
+</section>
+
+<section id="admin" class="card hidden">
+  <h2>الدعوات والموافقة</h2>
+  <label>كود الدعوة الحالي</label>
+  <input id="inviteCode" readonly>
+  <div style="display:flex;gap:8px;margin-top:8px">
+    <button class="primary" onclick="copyInvite()">انسخ الكود</button>
+    <button class="primary" onclick="changeInvite()">غيّر الكود</button>
+  </div>
+  <button class="primary" style="margin-top:8px" onclick="copyInviteLink()">انسخ لينك الدعوة لصحابك 🔗</button>
+  <p class="note">ابعت اللينك ده + كود الدعوة لصاحبك. اللينك فيه إعدادات مشروع «صحابي» بس، فهو مش هيحتاج يعمل أي إعداد.</p>
+  <h3>مستنيين موافقتك</h3>
+  <div id="pendingList"></div>
+  <button class="primary" style="margin-top:14px" onclick="show('home');loadFriends()">رجوع</button>
+</section>
+
+<section id="chat">
+  <div class="row">
+    <button class="iconbtn" onclick="closeChat()">‹</button>
+    <span class="meta"><b id="chatTitle"></b><small id="chatSub"></small></span>
+    <button class="iconbtn hidden" id="safetyBtn" title="رقم الأمان">🛡️</button>
+    <button class="iconbtn hidden" id="audioCallBtn" title="مكالمة صوت">📞</button>
+    <button class="iconbtn hidden" id="videoCallBtn" title="مكالمة فيديو">🎥</button>
+  </div>
+  <div id="msgs"></div>
+  <div class="bar">
+    <button class="iconbtn" id="photoBtn" title="صورة">🖼️</button>
+    <input type="file" id="photoInput" accept="image/*" class="hidden">
+    <button class="iconbtn" id="voiceBtn" title="فويس">🎙️</button>
+    <input id="text" placeholder="اكتب رسالة...">
+    <button class="round" id="sendBtn">➤</button>
+  </div>
+</section>
+
+<div id="storyView">
+  <h3 id="storyWho"></h3>
+  <div id="storyBody"></div>
+  <div class="callbtns">
+    <button class="ctl" onclick="prevStory()">‹</button>
+    <button class="end" onclick="document.getElementById('storyView').style.display='none'">✖</button>
+    <button class="ctl" onclick="nextStory()">›</button>
+  </div>
+</div>
+
+<div id="lock">
+  <div style="font-size:56px">🔒</div>
+  <h2>صحابي مقفول</h2>
+  <p id="lockMsg">افتح ببصمة الوش / البصمة، أو اكتب الرقم السري</p>
+  <button class="primary" style="max-width:280px" onclick="unlockBio()">افتح بالبصمة</button>
+  <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••">
+  <button class="primary" style="max-width:280px" onclick="unlockPin()">افتح بالرقم السري</button>
+</div>
+
+<div id="callui">
+  <h2 id="callTitle">مكالمة</h2>
+  <p id="callState"></p>
+  <video id="remote" autoplay playsinline></video>
+  <video id="local" autoplay playsinline muted></video>
+  <audio id="remoteAudio" autoplay></audio>
+  <div class="callbtns">
+    <button class="ok hidden" id="acceptBtn">📞</button>
+    <button class="ctl" id="muteBtn">🎙️</button>
+    <button class="ctl" id="camBtn">🎥</button>
+    <button class="end" id="endBtn">✖</button>
+  </div>
+</div>
+
+<script>
+// ===== إعدادات مشروع Supabase المنفصل الخاص بـ«صحابي» بس =====
+// سيبهم فاضيين: أول مرة تفتح التطبيق هتظهر شاشة إعداد تلصق فيها
+// Project URL و anon public key بتوع مشروع «صحابي» الجديد،
+// وبيتحفظوا على جهازك. صحابك بيفتحوا لينك الدعوة فبيتظبط عندهم لوحده.
+const SUPABASE_URL = "";       // مثال: https://xxxx.supabase.co
+const SUPABASE_ANON_KEY = "";  // anon public key بس — مش service_role أبداً
+let cfg = null;
+try { cfg = JSON.parse(localStorage.getItem("sahaby_config") || "null"); } catch(e){}
+if (!cfg && location.hash.startsWith("#c=")) {
+  try {
+    const raw = decodeURIComponent(escape(atob(location.hash.slice(3).replace(/-/g,"+").replace(/_/g,"/"))));
+    const [u,k] = raw.split("|");
+    if (u && k) { cfg = {url:u, key:k}; localStorage.setItem("sahaby_config", JSON.stringify(cfg)); }
+  } catch(e){}
+  history.replaceState(null, "", location.pathname + location.search);
+}
+if (!cfg && SUPABASE_URL && SUPABASE_ANON_KEY) cfg = {url:SUPABASE_URL, key:SUPABASE_ANON_KEY};
+const SB_URL = cfg ? cfg.url.replace(/\/+$/,"") : "";
+const SB_KEY = cfg ? cfg.key : "";
+let token = localStorage.getItem("sahaby_token") || "";
+let me = null, peer = undefined, peerName = "", lastMsgId = 0, msgTimer = null;
+let friendsCache = [], usersById = {}, msgKeys = {}, myReactions = {}, identityReady = false;
+let mode = "login";
+
+async function rpc(name, args) {
+  const r = await fetch(SB_URL + "/rest/v1/rpc/" + name, {
+    method: "POST",
+    headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY,
+               "Content-Type": "application/json" },
+    body: JSON.stringify(args || {})
+  });
+  const data = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((data && (data.message || data.hint)) || "حصلت مشكلة، جرّب تاني");
+  return data;
+}
+const $ = id => document.getElementById(id);
+function show(id) {
+  ["setup","auth","pending","home","admin"].forEach(x => $(x).classList.toggle("hidden", x !== id));
+  $("chat").style.display = "none";
+}
+function esc(s){const d=document.createElement("div");d.textContent=s||"";return d.innerHTML}
+function inviteLink(){
+  const raw = SB_URL + "|" + SB_KEY;
+  const b = btoa(unescape(encodeURIComponent(raw))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  return location.origin + location.pathname + "#c=" + b;
+}
+async function copyInviteLink(){
+  try { await navigator.clipboard.writeText(inviteLink()); alert("اتنسخ لينك الدعوة ✅ ابعته لصاحبك مع كود الدعوة"); }
+  catch(e){ prompt("انسخ اللينك ده:", inviteLink()); }
+}
+$("cfgSave").onclick = () => {
+  const u = $("cfgUrl").value.trim().replace(/\/+$/,"");
+  const k = $("cfgKey").value.trim();
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u)) { $("cfgErr").textContent = "الـ Project URL شكله مش صح، لازم يكون زي https://xxxx.supabase.co"; return; }
+  if (k.length < 30 || /service_role/.test(k)) { $("cfgErr").textContent = "المفتاح شكله مش صح. الصق anon public key بس، مش service_role."; return; }
+  localStorage.setItem("sahaby_config", JSON.stringify({url:u, key:k}));
+  location.reload();
+};
+
+$("tabLogin").onclick = () => setMode("login");
+$("tabReg").onclick = () => setMode("register");
+function setMode(m){
+  mode = m;
+  $("tabLogin").classList.toggle("on", m === "login");
+  $("tabReg").classList.toggle("on", m === "register");
+  $("regFields").classList.toggle("hidden", m === "login");
+  $("codeField").classList.toggle("hidden", m === "login");
+  $("authBtn").textContent = m === "login" ? "دخول" : "اعمل حساب";
+}
+$("authBtn").onclick = async () => {
+  $("authErr").textContent = "";
+  try {
+    if (mode === "register") {
+      await rpc("sahaby_register", {
+        p_username: $("username").value.trim().toLowerCase(),
+        p_display_name: $("displayName").value.trim(),
+        p_password: $("password").value,
+        p_code: $("code").value.trim()
+      });
+      setMode("login");
+      $("authErr").style.color = "#075e54";
+      $("authErr").textContent = "اتعمل الحساب ✅ سجّل دخول دلوقتي";
+      return;
+    }
+    const res = await rpc("sahaby_login", {
+      p_username: $("username").value.trim().toLowerCase(),
+      p_password: $("password").value
+    });
+    token = res.token; localStorage.setItem("sahaby_token", token);
+    me = res.user; afterLogin();
+  } catch(e){ $("authErr").style.color = "#b00020"; $("authErr").textContent = e.message; }
+};
+async function checkMe(){
+  if (!token) return show("auth");
+  try { me = await rpc("sahaby_me", {p_token: token}); afterLogin(); }
+  catch(e){ token=""; localStorage.removeItem("sahaby_token"); show("auth"); }
+}
+async function afterLogin(){
+  $("logoutBtn").classList.remove("hidden");
+  $("adminBtn").classList.toggle("hidden", me.role !== "owner");
+  $("lockBtn").classList.remove("hidden");
+  $("keyBtn").classList.remove("hidden");
+  if (me.status !== "approved") return show("pending");
+  show("home");
+  try { await initIdentity(); } catch(e){ alert("مشكلة في مفتاح التشفير: " + e.message); }
+  loadFriends(); loadStories(); startCallPolling();
+}
+$("logoutBtn").onclick = async () => {
+  try { await rpc("sahaby_logout", {p_token: token}); } catch(e){}
+  token=""; me=null; localStorage.removeItem("sahaby_token"); location.reload();
+};
+async function loadFriends(){
+  try {
+    const list = await rpc("sahaby_users_list", {p_token: token});
+    friendsCache = list; usersById = {}; list.forEach(u => usersById[u.id] = u); usersById[me.id] = me;
+    $("friends").innerHTML = list.map(u => {
+      const online = !!u.online;
+      return `<button class="row" onclick="openChat('${u.id}','${esc(u.display_name)}')">
+        <span class="av">${esc(u.display_name[0]||"؟")}</span>
+        <span class="meta"><b>${esc(u.display_name)}</b>
+        <small>${online ? "🟢 موجود دلوقتي" : "مش موجود دلوقتي"}</small></span></button>`;
+    }).join("") || '<p class="note" style="padding:14px">لسه مفيش صحاب موافق عليهم.</p>';
+  } catch(e){}
+}
+setInterval(() => { if (me && me.status === "approved" && peer === undefined) loadFriends(); }, 15000);
+
+$("adminBtn").onclick = async () => {
+  show("admin");
+  try {
+    $("inviteCode").value = await rpc("sahaby_invite", {p_token: token, p_new_code: null});
+    const list = await rpc("sahaby_pending", {p_token: token});
+    $("pendingList").innerHTML = list.map(u =>
+      `<div class="row"><span class="meta"><b>${esc(u.display_name)}</b><small>@${esc(u.username)}</small></span>
+       <button class="primary" style="width:auto" onclick="decide('${u.id}',true)">موافقة</button>
+       <button onclick="decide('${u.id}',false)">رفض</button></div>`).join("")
+       || '<p class="note">مفيش حد مستني.</p>';
+  } catch(e){ alert(e.message); }
+};
+async function decide(id, ok){
+  await rpc("sahaby_decide", {p_token: token, p_user_id: id, p_approve: ok});
+  $("adminBtn").click();
+}
+function copyInvite(){ navigator.clipboard && navigator.clipboard.writeText($("inviteCode").value); alert("اتنسخ الكود ✅"); }
+async function changeInvite(){
+  const code = prompt("اكتب كود دعوة جديد (4 حروف على الأقل):");
+  if (!code) return;
+  $("inviteCode").value = await rpc("sahaby_invite", {p_token: token, p_new_code: code});
+  alert("اتغيّر الكود ✅ الكود القديم مش هيشتغل");
+}
+
+function openChat(id, name){
+  peer = id; peerName = name; lastMsgId = 0;
+  show("none"); $("chat").style.display = "flex";
+  $("chatTitle").textContent = name;
+  $("chatSub").textContent = id ? "🔒 مشفر طرف-لطرف" : "🔒 مشفر طرف-لطرف — كل الصحاب الموافق عليهم";
+  if (id) checkFingerprint(id).then(fp => { if (peer === id) $("chatSub").textContent = "🔒 مشفر طرف-لطرف • بصمة مفتاحه: " + fp; });
+  $("safetyBtn").classList.toggle("hidden", !id);
+  $("audioCallBtn").classList.toggle("hidden", !id);
+  $("videoCallBtn").classList.toggle("hidden", !id);
+  $("msgs").innerHTML = "";
+  loadMsgs();
+  clearInterval(msgTimer); msgTimer = setInterval(loadMsgs, 2500);
+}
+function closeChat(){ peer = undefined; clearInterval(msgTimer); show("home"); loadFriends(); loadStories(); }
+async function loadMsgs(){
+  if (peer === undefined) return;
+  try {
+    const list = await rpc("sahaby_messages_list",
+      {p_token: token, p_peer: peer, p_since: lastMsgId});
+    for (const m of list) {
+      lastMsgId = Math.max(lastMsgId, m.id);
+      const mine = m.sender_id === me.id;
+      const time = new Date(m.created_at).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+      let inner = (!mine && !peer) ? `<div class="who">${esc(m.sender_name)}</div>` : "";
+      let payload = null;
+      if (m.kind === "enc") {
+        try { payload = await decryptMessage(m); }
+        catch(e){ inner += "🔒 رسالة مشفرة مش قادر أفتحها على الجهاز ده (المفتاح مش موجود أو اتغيّر)"; }
+      } else {
+        payload = {kind: m.kind, body: m.body, media: m.media};
+        inner += '<div class="who">⚠️ رسالة قديمة غير مشفرة</div>';
+      }
+      if (payload) {
+        if (payload.kind === "text") inner += esc(payload.body);
+        if (payload.kind === "image") inner += `<img src="${payload.media}" alt="صورة">`;
+        if (payload.kind === "audio") inner += `<audio controls src="${payload.media}"></audio>`;
+      }
+      const counts = {};
+      for (const r of (m.reactions || [])) {
+        const em = await decryptReaction(m, r).catch(() => "🔒");
+        counts[em] = (counts[em] || 0) + 1;
+        if (r.user_id === me.id) myReactions[m.id] = em;
+      }
+      const reacts = Object.entries(counts).map(([e,n]) => `${e} ${n}`).join("  ");
+      inner += `<div class="reactbar"><span>${reacts}</span>
+        ${["❤️","😂","👍","😮","😢","🙏"].map(e =>
+          `<button onclick="react(${m.id},'${e}')">${e}</button>`).join("")}</div>`;
+      inner += `<div class="tm">${time}</div>`;
+      const d = document.createElement("div");
+      d.className = "bubble " + (mine ? "out" : "in"); d.innerHTML = inner;
+      $("msgs").appendChild(d);
+    }
+    if (list.length) $("msgs").scrollTop = $("msgs").scrollHeight;
+  } catch(e){}
+}
+async function send(kind, body, media){
+  const payload = {kind, body: body || null, media: media || null};
+  let enc;
+  if (peer) { // شات خاص: مفتاح مشترك مشتق بيني وبين الصاحب (ECDH)
+    const key = await pairwiseKey(peer);
+    enc = await encryptJSON(key, payload);
+    enc.envelopes = null;
+  } else { // جروب: مفتاح محتوى عشوائي ملفوف لكل صاحب موافق عليه + أنا
+    enc = await encryptForGroup(payload);
+  }
+  await rpc("sahaby_send", {p_token: token, p_recipient: peer, p_kind: "enc",
+                            p_body: enc.ct, p_media: null, p_iv: enc.iv,
+                            p_envelopes: enc.envelopes});
+  loadMsgs();
+}
+$("sendBtn").onclick = async () => {
+  const t = $("text").value.trim(); if (!t) return;
+  $("text").value = "";
+  try { await send("text", t); } catch(e){ alert(e.message); }
+};
+$("text").addEventListener("keydown", e => { if (e.key === "Enter") $("sendBtn").click(); });
+
+$("photoBtn").onclick = () => $("photoInput").click();
+$("photoInput").onchange = () => {
+  const f = $("photoInput").files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, 1000 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = img.width * scale; c.height = img.height * scale;
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    send("image", null, c.toDataURL("image/jpeg", 0.72)).catch(e => alert(e.message));
+  };
+  img.src = URL.createObjectURL(f);
+};
+
+let recorder = null, chunks = [];
+$("voiceBtn").onclick = async () => {
+  if (recorder && recorder.state === "recording") { recorder.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio: true});
+    recorder = new MediaRecorder(stream); chunks = [];
+    recorder.ondataavailable = e => chunks.push(e.data);
+    recorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      $("voiceBtn").textContent = "🎙️";
+      const blob = new Blob(chunks, {type: recorder.mimeType || "audio/webm"});
+      if (blob.size > 1800000) return alert("الفويس طويل قوي، جرّب أقصر");
+      const r = new FileReader();
+      r.onload = () => send("audio", null, r.result).catch(e => alert(e.message));
+      r.readAsDataURL(blob);
+    };
+    recorder.start(); $("voiceBtn").textContent = "⏹️";
+  } catch(e){ alert("اسمح للمتصفح يستخدم الميكروفون عشان تبعت فويس"); }
+};
+
+let pc = null, localStream = null, currentCall = null, callTimer = null, lastIceId = 0, incoming = null;
+const rtcConfig = {iceServers: [{urls: "stun:stun.l.google.com:19302"}]};
+
+function startCallPolling(){
+  clearInterval(callTimer);
+  callTimer = setInterval(pollCalls, 2000); pollCalls();
+}
+async function pollCalls(){
+  if (!me || me.status !== "approved") return;
+  try {
+    const calls = await rpc("sahaby_call_poll", {p_token: token});
+    for (const c of calls) {
+      if (c.callee_id === me.id && c.status === "ringing" && !currentCall) {
+        incoming = c; showCallUI(c.caller_name, c.kind === "video" ? "مكالمة فيديو جاية…" : "مكالمة صوت جاية…", true);
+      }
+      if (currentCall && c.id === currentCall.id) {
+        if (c.status === "accepted" && c.answer && pc && !pc.currentRemoteDescription) {
+          await pc.setRemoteDescription(c.answer);
+          $("callState").textContent = "المكالمة شغالة 🔒 مشفرة بين الجهازين";
+        }
+        if (["rejected","ended","missed"].includes(c.status)) endCallUI(
+          c.status === "rejected" ? "اترفضت المكالمة" : "المكالمة خلصت");
+        pollIce(c.id);
+      }
+    }
+  } catch(e){}
+}
+async function pollIce(callId){
+  try {
+    const list = await rpc("sahaby_ice_list", {p_token: token, p_call: callId, p_since: lastIceId});
+    for (const i of list) {
+      lastIceId = Math.max(lastIceId, i.id);
+      if (pc) { try { await pc.addIceCandidate(i.candidate); } catch(e){} }
+    }
+  } catch(e){}
+}
+function showCallUI(title, state, canAccept){
+  $("callui").style.display = "block";
+  $("callTitle").textContent = title; $("callState").textContent = state;
+  $("acceptBtn").classList.toggle("hidden", !canAccept);
+}
+function endCallUI(msg){
+  if (pc) pc.close(); pc = null; currentCall = null; incoming = null; lastIceId = 0;
+  if (localStream) localStream.getTracks().forEach(t => t.stop());
+  localStream = null; $("remote").srcObject = null; $("local").srcObject = null;
+  $("callState").textContent = msg || "";
+  setTimeout(() => $("callui").style.display = "none", 900);
+}
+async function makePc(callId, kind){
+  localStream = await navigator.mediaDevices.getUserMedia(
+    {audio: true, video: kind === "video"});
+  $("local").srcObject = localStream;
+  $("local").style.display = kind === "video" ? "block" : "none";
+  $("remote").style.display = kind === "video" ? "block" : "none";
+  pc = new RTCPeerConnection(rtcConfig);
+  localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+  pc.ontrack = e => {
+    $("remote").srcObject = e.streams[0];
+    $("remoteAudio").srcObject = e.streams[0];
+  };
+  pc.onicecandidate = e => {
+    if (e.candidate && callId)
+      rpc("sahaby_ice_add", {p_token: token, p_call: callId, p_candidate: e.candidate.toJSON()}).catch(()=>{});
+  };
+  return pc;
+}
+async function startCall(kind){
+  if (!peer) return;
+  try {
+    showCallUI(peerName, "بيتصل…", false);
+    await makePc(null, kind);
+    const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+    const c = await rpc("sahaby_call_create",
+      {p_token: token, p_callee: peer, p_kind: kind, p_offer: offer});
+    currentCall = c;
+    pc.onicecandidate = e => {
+      if (e.candidate)
+        rpc("sahaby_ice_add", {p_token: token, p_call: c.id, p_candidate: e.candidate.toJSON()}).catch(()=>{});
+    };
+  } catch(e){ endCallUI(""); alert("اسمح بالميكروفون والكاميرا عشان المكالمة تشتغل"); }
+}
+$("audioCallBtn").onclick = () => startCall("audio");
+$("videoCallBtn").onclick = () => startCall("video");
+$("acceptBtn").onclick = async () => {
+  if (!incoming) return;
+  try {
+    const c = incoming; incoming = null; currentCall = c;
+    $("acceptBtn").classList.add("hidden");
+    $("callState").textContent = "بيوصل…";
+    await makePc(c.id, c.kind);
+    await pc.setRemoteDescription(c.offer);
+    const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
+    await rpc("sahaby_call_answer", {p_token: token, p_call: c.id, p_answer: answer});
+    $("callState").textContent = "المكالمة شغالة 🔒 مشفرة بين الجهازين";
+    pollIce(c.id);
+  } catch(e){ endCallUI(""); alert("اسمح بالميكروفون والكاميرا عشان المكالمة تشتغل"); }
+};
+$("endBtn").onclick = async () => {
+  const c = currentCall || incoming;
+  if (c) {
+    const status = incoming && !currentCall ? "rejected" : "ended";
+    rpc("sahaby_call_status", {p_token: token, p_call: c.id, p_status: status}).catch(()=>{});
+  }
+  endCallUI("المكالمة خلصت");
+};
+$("muteBtn").onclick = () => {
+  if (!localStream) return;
+  const t = localStream.getAudioTracks()[0];
+  t.enabled = !t.enabled; $("muteBtn").textContent = t.enabled ? "🎙️" : "🔇";
+};
+$("camBtn").onclick = () => {
+  if (!localStream) return;
+  const t = localStream.getVideoTracks()[0]; if (!t) return;
+  t.enabled = !t.enabled; $("camBtn").textContent = t.enabled ? "🎥" : "🚫";
+};
+
+async function react(id, emoji){
+  try {
+    const remove = myReactions[id] === emoji;
+    let cipher = "";
+    if (!remove) {
+      const key = peer ? await pairwiseKey(peer) : msgKeys[id];
+      if (!key) return alert("مش قادر أشفر الريأكشن — افتح الرسالة الأول");
+      const enc = await encryptJSON(key, {emoji});
+      cipher = enc.iv + ":" + enc.ct;
+    }
+    await rpc("sahaby_react", {p_token: token, p_message: id, p_emoji: cipher, p_remove: remove});
+    if (remove) delete myReactions[id]; else myReactions[id] = emoji;
+    lastMsgId = 0; $("msgs").innerHTML = ""; loadMsgs();
+  } catch(e){ alert(e.message); }
+}
+
+/* الستوري — 24 ساعة */
+let stories = [], storyIdx = 0;
+async function loadStories(){
+  try {
+    stories = await rpc("sahaby_stories_list", {p_token: token});
+    for (const st of stories) {
+      if (st.kind === "enc") {
+        try { const pl = await decryptStory(st); st.kind = pl.kind; st.body = pl.body; st.media = pl.media; }
+        catch(e){ st.kind = "text"; st.body = "🔒 ستوري مشفرة مش قادر أفتحها على الجهاز ده"; st.media = null; }
+      }
+    }
+    const mine = stories.filter(x => x.user_id === me.id);
+    const others = {};
+    stories.forEach(x => { if (x.user_id !== me.id && !others[x.user_id]) others[x.user_id] = x; });
+    $("stories").innerHTML =
+      `<button class="story" onclick="addStory()"><span class="ring">➕</span><small>ستوري بتاعتي${mine.length ? " ("+mine.length+")" : ""}</small></button>` +
+      Object.values(others).map(x =>
+        `<button class="story" onclick="viewStories('${x.user_id}')">
+           <span class="ring">${esc(x.display_name[0]||"؟")}</span>
+           <small>${esc(x.display_name)}</small></button>`).join("");
+  } catch(e){}
+}
+async function addStory(){
+  const choice = prompt("اكتب كلام الستوري، أو سيبها فاضية واكتب: صورة");
+  if (choice === null) return;
+  if (choice.trim() === "صورة") {
+    const inp = document.createElement("input");
+    inp.type = "file"; inp.accept = "image/*";
+    inp.onchange = () => {
+      const f = inp.files[0]; if (!f) return;
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 1000 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = img.width * scale; c.height = img.height * scale;
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        encryptForGroup({kind: "image", body: null, media: c.toDataURL("image/jpeg", 0.72)})
+          .then(enc => rpc("sahaby_story_add", {p_token: token, p_kind: "enc",
+            p_body: enc.ct, p_media: null, p_iv: enc.iv, p_envelopes: enc.envelopes}))
+          .then(loadStories).catch(e => alert(e.message));
+      };
+      img.src = URL.createObjectURL(f);
+    };
+    inp.click(); return;
+  }
+  if (!choice.trim()) return;
+  try {
+    const enc = await encryptForGroup({kind: "text", body: choice.trim(), media: null});
+    await rpc("sahaby_story_add", {p_token: token, p_kind: "enc", p_body: enc.ct,
+      p_media: null, p_iv: enc.iv, p_envelopes: enc.envelopes});
+    loadStories();
+  } catch(e){ alert(e.message); }
+}
+let viewing = [];
+function viewStories(userId){
+  viewing = stories.filter(x => x.user_id === userId).reverse();
+  storyIdx = 0; renderStory();
+}
+function renderStory(){
+  const st = viewing[storyIdx]; if (!st) return;
+  $("storyView").style.display = "block";
+  $("storyWho").textContent = st.display_name;
+  $("storyBody").innerHTML = st.kind === "image"
+    ? `<img src="${st.media}" alt="ستوري">`
+    : `<div class="txt">${esc(st.body)}</div>`;
+}
+function nextStory(){ if (storyIdx < viewing.length - 1) { storyIdx++; renderStory(); } }
+function prevStory(){ if (storyIdx > 0) { storyIdx--; renderStory(); } }
+
+
+/* ===== التشفير طرف-لطرف (E2EE) =====
+   مفتاح هوية ECDH P-256 لكل مستخدم: الخاص بيضل على جهازه (localStorage)
+   والعام بيتنشر على السيرفر. الشات الخاص: سر مشترك ECDH بين الطرفين
+   يمر على HKDF ويطلع مفتاح AES-GCM. الجروب والستوري: مفتاح محتوى
+   عشوائي لكل رسالة، ملفوف (مشفر) لكل مستلم بمفتاحه المشترك مع المرسل.
+   السيرفر بيخزن نص مشفر ومفاتيح عامة وميتاداتا بس. */
+const enc64 = buf => { const u = new Uint8Array(buf); let bin = "";
+  for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode(...u.subarray(i, i + 0x8000));
+  return btoa(bin); };
+const dec64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+let myPriv = null, myPubJwk = null;
+const pairKeyCache = {};
+
+async function initIdentity(){
+  if (identityReady) return;
+  const saved = localStorage.getItem("sahaby_priv_jwk");
+  if (saved) {
+    const jwk = JSON.parse(saved);
+    myPriv = await crypto.subtle.importKey("jwk", jwk,
+      {name: "ECDH", namedCurve: "P-256"}, true, ["deriveBits"]);
+    myPubJwk = {kty: "EC", crv: "P-256", x: jwk.x, y: jwk.y};
+  } else {
+    if (me.public_key) {
+      const ok = confirm("⚠️ الجهاز ده ما عليهوش مفتاح التشفير بتاع حسابك.\n" +
+        "لو عملت مفتاح جديد هنا، الرسايل القديمة مش هتتفتح، وصحابك هيشوفوا إن بصمة مفتاحك اتغيّرت.\n" +
+        "لو عندك نسخة احتياطية من المفتاح، دوس إلغاء واستوردها من زرار «🔑 مفاتيحي».\n\nأعمل مفتاح جديد على الجهاز ده؟");
+      if (!ok) throw new Error("استورد نسختك الاحتياطية من زرار «🔑 مفاتيحي»");
+    }
+    const pair = await crypto.subtle.generateKey(
+      {name: "ECDH", namedCurve: "P-256"}, true, ["deriveBits"]);
+    const jwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
+    localStorage.setItem("sahaby_priv_jwk", JSON.stringify(jwk));
+    myPriv = pair.privateKey;
+    myPubJwk = {kty: "EC", crv: "P-256", x: jwk.x, y: jwk.y};
+    setTimeout(() => alert("🔑 اتعمل مفتاح التشفير بتاعك على الجهاز ده.\nاعمل نسخة احتياطية منه دلوقتي من زرار «🔑 مفاتيحي» فوق وحطها في مكان أمان — لو ضاع الجهاز أو اتمسح المتصفح من غيرها، رسايلك القديمة مش هتتفتح تاني أبداً."), 600);
+  }
+  const pubStr = JSON.stringify(myPubJwk);
+  if (me.public_key !== pubStr) {
+    await rpc("sahaby_set_public_key", {p_token: token, p_public_key: pubStr});
+    me.public_key = pubStr;
+  }
+  identityReady = true;
+}
+async function fingerprint(pubJwk){
+  const buf = await crypto.subtle.digest("SHA-256",
+    new TextEncoder().encode(pubJwk.x + "." + pubJwk.y));
+  const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  return hex.slice(0, 16).toUpperCase().replace(/(.{4})/g, "$1 ").trim();
+}
+async function checkFingerprint(userId){
+  const u = usersById[userId];
+  if (!u || !u.public_key) return "لسه ما عملش مفتاح";
+  const fp = await fingerprint(JSON.parse(u.public_key));
+  const seenKey = "sahaby_fp_" + userId;
+  const seen = localStorage.getItem(seenKey);
+  if (seen && seen !== fp)
+    alert("⚠️ بصمة مفتاح " + u.display_name + " اتغيّرت!\nده ممكن يكون عشان غيّر جهازه أو ضاع مفتاحه، وممكن يكون حد بيحاول ينتحله. اتأكد منه بره التطبيق قبل ما تبعت حاجة حساسة.");
+  localStorage.setItem(seenKey, fp);
+  return fp;
+}
+async function safetyNumber(otherId){
+  const other = usersById[otherId];
+  if (!other || !other.public_key || !myPubJwk) return null;
+  const pubs = [JSON.stringify(myPubJwk), other.public_key].sort().join("|");
+  const buf = new Uint8Array(await crypto.subtle.digest("SHA-256",
+    new TextEncoder().encode("sahaby-safety:" + pubs)));
+  // 12 مجموعة × 5 أرقام زي أرقام أمان سيجنال، للمقارنة صوت أو وش لوش
+  const groups = [];
+  for (let i = 0; i < 12; i++) {
+    const n = ((buf[i*2] << 8) | buf[i*2+1]) % 100000;
+    groups.push(String(n).padStart(5, "0"));
+  }
+  return groups.join(" ");
+}
+$("safetyBtn").onclick = async () => {
+  if (!peer) return;
+  const num = await safetyNumber(peer);
+  if (!num) return alert("صاحبك لسه ما عملش مفتاح تشفير");
+  const verified = localStorage.getItem("sahaby_verified_" + peer) === num;
+  const choice = prompt("🛡️ رقم الأمان بينك وبين " + peerName + ":\n\n" + num +
+    "\n\nقارنه مع الرقم اللي ظاهر عند صاحبك في نفس الشات (مكالمة صوت عادية أو وانتوا قاعدين مع بعض). لو الرقمين زي بعض بالظبط، يبقى مفيش وسيط في النص والتشفير بين جهازك وجهازه بس." +
+    (verified ? "\n\n✅ انت معلّم الرقم ده إنه متأكد منه قبل كده." : "") +
+    "\n\nاكتب 1 = الرقمين زي بعض، علّمه متأكد\nاكتب 2 = انسخ الرقم");
+  if (choice === "1") { localStorage.setItem("sahaby_verified_" + peer, num); alert("اتعلّم ✅ لو الرقم اتغيّر في يوم، التطبيق هيحذرك"); }
+  if (choice === "2" && navigator.clipboard) { navigator.clipboard.writeText(num); alert("اتنسخ رقم الأمان ✅"); }
+};
+async function pairwiseKey(otherId){
+  if (!identityReady) await initIdentity();
+  if (pairKeyCache[otherId]) return pairKeyCache[otherId];
+  const other = otherId === me.id ? me : usersById[otherId];
+  if (!other || !other.public_key)
+    throw new Error("الصاحب ده لسه ما فتحش التطبيق المشفر، فمفيش مفتاح عام ليه. خليه يفتح التطبيق مرة الأول");
+  const pub = await crypto.subtle.importKey("jwk", JSON.parse(other.public_key),
+    {name: "ECDH", namedCurve: "P-256"}, false, []);
+  const bits = await crypto.subtle.deriveBits({name: "ECDH", public: pub}, myPriv, 256);
+  const hkdf = await crypto.subtle.importKey("raw", bits, "HKDF", false, ["deriveKey"]);
+  const pair = [me.id, otherId].sort().join(":");
+  const key = await crypto.subtle.deriveKey(
+    {name: "HKDF", hash: "SHA-256", salt: new TextEncoder().encode("sahaby-v1"),
+     info: new TextEncoder().encode("pair:" + pair)},
+    hkdf, {name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"]);
+  pairKeyCache[otherId] = key;
+  return key;
+}
+async function encryptJSON(key, obj){
+  // حشو عشوائي لأقرب حجم ثابت، عشان السيرفر ما يعرفش طول الرسالة بالظبط
+  const base = JSON.stringify(obj).length;
+  const bucket = base < 4096 ? 512 : 65536;
+  const padLen = bucket - (base % bucket);
+  const padded = {...obj, _pad: enc64(crypto.getRandomValues(new Uint8Array(Math.max(0, padLen - 12))))};
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name: "AES-GCM", iv}, key,
+    new TextEncoder().encode(JSON.stringify(padded)));
+  return {iv: enc64(iv), ct: enc64(ct)};
+}
+async function decryptJSON(key, ivB64, ctB64){
+  const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: dec64(ivB64)}, key, dec64(ctB64));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function encryptForGroup(payload){
+  // مستلمين = كل الصحاب الموافق عليهم اللي عندهم مفتاح عام + أنا
+  if (!friendsCache.length) await loadFriends();
+  const recipients = [me, ...friendsCache.filter(u => u.public_key)];
+  const contentKey = await crypto.subtle.generateKey(
+    {name: "AES-GCM", length: 256}, true, ["encrypt", "decrypt"]);
+  const enc = await encryptJSON(contentKey, payload);
+  const raw = await crypto.subtle.exportKey("raw", contentKey);
+  const envelopes = {};
+  for (const r of recipients) {
+    const kek = await pairwiseKey(r.id);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const wrapped = await crypto.subtle.encrypt({name: "AES-GCM", iv}, kek, raw);
+    envelopes[r.id] = {iv: enc64(iv), wrapped: enc64(wrapped)};
+  }
+  return {iv: enc.iv, ct: enc.ct, envelopes};
+}
+async function unwrapContentKey(senderId, envelopes){
+  const env = envelopes && envelopes[me.id];
+  if (!env) throw new Error("no envelope");
+  const kek = await pairwiseKey(senderId);
+  const raw = await crypto.subtle.decrypt(
+    {name: "AES-GCM", iv: dec64(env.iv)}, kek, dec64(env.wrapped));
+  return crypto.subtle.importKey("raw", raw, {name: "AES-GCM"}, false, ["encrypt", "decrypt"]);
+}
+async function decryptMessage(m){
+  if (m.recipient_id) { // خاص
+    const otherId = m.sender_id === me.id ? m.recipient_id : m.sender_id;
+    return decryptJSON(await pairwiseKey(otherId), m.iv, m.body);
+  }
+  const key = await unwrapContentKey(m.sender_id, m.envelopes);
+  msgKeys[m.id] = key;
+  return decryptJSON(key, m.iv, m.body);
+}
+async function decryptStory(st){
+  const key = await unwrapContentKey(st.user_id, st.envelopes);
+  return decryptJSON(key, st.iv, st.body);
+}
+async function decryptReaction(m, r){
+  if (!r.emoji.includes(":")) return r.emoji; // ريأكشن قديم غير مشفر
+  const [iv, ct] = r.emoji.split(":");
+  const key = m.recipient_id
+    ? await pairwiseKey(m.sender_id === me.id ? m.recipient_id : m.sender_id)
+    : msgKeys[m.id];
+  if (!key) throw new Error("no key");
+  return (await decryptJSON(key, iv, ct)).emoji;
+}
+
+/* نسخة احتياطية من المفتاح الخاص، مشفرة بكلمة سر (PBKDF2 + AES-GCM) */
+async function backupKey(){
+  const jwk = localStorage.getItem("sahaby_priv_jwk");
+  if (!jwk) return alert("مفيش مفتاح على الجهاز ده لسه");
+  const pw = prompt("اكتب كلمة سر قوية للنسخة الاحتياطية (8 حروف على الأقل). لو نسيتها النسخة مش هتتفتح:");
+  if (!pw || pw.length < 8) return alert("كلمة السر لازم 8 حروف على الأقل");
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey(
+    {name: "PBKDF2", salt, iterations: 210000, hash: "SHA-256"},
+    base, {name: "AES-GCM", length: 256}, false, ["encrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name: "AES-GCM", iv}, key, new TextEncoder().encode(jwk));
+  const file = JSON.stringify({app: "sahaby-key-backup", v: 1,
+    username: me.username, salt: enc64(salt), iv: enc64(iv), ct: enc64(ct)}, null, 2);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([file], {type: "application/json"}));
+  a.download = "sahaby-key-backup-" + me.username + ".json";
+  a.click();
+  alert("نزلت النسخة الاحتياطية المشفرة ✅ حطها في مكان أمان وما تبعتهاش لحد. كلمة سرها هي اللي هتفتحها.");
+}
+async function restoreKey(){
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = ".json,application/json";
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (data.app !== "sahaby-key-backup") throw new Error("الملف ده مش نسخة مفاتيح صحابي");
+      const pw = prompt("اكتب كلمة سر النسخة الاحتياطية:");
+      if (!pw) return;
+      const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+      const key = await crypto.subtle.deriveKey(
+        {name: "PBKDF2", salt: dec64(data.salt), iterations: 210000, hash: "SHA-256"},
+        base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+      const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: dec64(data.iv)}, key, dec64(data.ct));
+      const jwk = new TextDecoder().decode(pt);
+      JSON.parse(jwk);
+      localStorage.setItem("sahaby_priv_jwk", jwk);
+      identityReady = false;
+      Object.keys(pairKeyCache).forEach(k => delete pairKeyCache[k]);
+      await initIdentity();
+      alert("اترجع مفتاحك ✅ الرسايل القديمة هتتفتح تاني");
+      loadFriends(); loadStories();
+    } catch(e){ alert("ما قدرتش أفتح النسخة — كلمة السر غلط أو الملف بايظ"); }
+  };
+  inp.click();
+}
+$("keyBtn").onclick = async () => {
+  const fp = myPubJwk ? await fingerprint(myPubJwk) : "لسه ما اتعملش";
+  const choice = prompt("🔑 بصمة مفتاحك: " + fp +
+    "\n\nاكتب رقم:\n1 = اعمل نسخة احتياطية مشفرة من مفتاحي\n2 = استورد نسخة احتياطية (جهاز جديد)\n\n⚠️ مفتاحك الخاص على الجهاز ده بس. لو ضاع الجهاز أو اتمسح المتصفح من غير نسخة احتياطية، رسايلك القديمة مش هتتفتح تاني أبداً — لا انت ولا محمد ولا السيرفر يقدر يرجعها.");
+  if (choice === "1") backupKey();
+  if (choice === "2") restoreKey();
+};
+
+/* قفل البرنامج: بصمة وش/بصمة (WebAuthn) أو رقم سري PIN — قفل على الجهاز ده بس */
+async function sha256hex(text){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
+}
+function b64url(buf){
+  return btoa(String.fromCharCode(...new Uint8Array(buf)))
+    .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function fromB64url(s){
+  s = s.replace(/-/g,"+").replace(/_/g,"/");
+  return Uint8Array.from(atob(s), c => c.charCodeAt(0));
+}
+$("lockBtn").onclick = async () => {
+  const pin = prompt("اكتب رقم سري جديد 4-8 أرقام لقفل البرنامج على الجهاز ده، أو سيبه فاضي لإلغاء القفل:");
+  if (pin === null) return;
+  if (!pin.trim()) {
+    localStorage.removeItem("sahaby_pin"); localStorage.removeItem("sahaby_cred");
+    return alert("اتلغى قفل البرنامج");
+  }
+  if (!/^\d{4,8}$/.test(pin.trim())) return alert("الرقم السري لازم 4-8 أرقام");
+  localStorage.setItem("sahaby_pin", await sha256hex("sahaby:" + pin.trim()));
+  if (window.PublicKeyCredential) {
+    try {
+      const cred = await navigator.credentials.create({publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        rp: {name: "صحابي", id: location.hostname},
+        user: {id: crypto.getRandomValues(new Uint8Array(16)),
+               name: me.username, displayName: me.display_name},
+        pubKeyCredParams: [{type: "public-key", alg: -7}, {type: "public-key", alg: -257}],
+        authenticatorSelection: {authenticatorAttachment: "platform", userVerification: "required"},
+        timeout: 60000
+      }});
+      localStorage.setItem("sahaby_cred", b64url(cred.rawId));
+      alert("تمام ✅ القفل شغال بالبصمة وبالرقم السري");
+      return;
+    } catch(e){}
+  }
+  alert("تمام ✅ القفل شغال بالرقم السري. البصمة مش متاحة على الجهاز/المتصفح ده");
+};
+async function unlockBio(){
+  const credId = localStorage.getItem("sahaby_cred");
+  if (!credId || !window.PublicKeyCredential)
+    return $("lockMsg").textContent = "البصمة مش متاحة هنا، اكتب الرقم السري";
+  try {
+    await navigator.credentials.get({publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rpId: location.hostname,
+      allowCredentials: [{type: "public-key", id: fromB64url(credId)}],
+      userVerification: "required", timeout: 60000
+    }});
+    $("lock").style.display = "none";
+  } catch(e){ $("lockMsg").textContent = "البصمة ما اتعرفتش، جرّب الرقم السري"; }
+}
+async function unlockPin(){
+  const saved = localStorage.getItem("sahaby_pin");
+  if (saved && await sha256hex("sahaby:" + $("pinInput").value.trim()) === saved) {
+    $("lock").style.display = "none"; $("pinInput").value = "";
+  } else $("lockMsg").textContent = "الرقم السري غلط";
+}
+if (localStorage.getItem("sahaby_pin")) $("lock").style.display = "block";
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+if (cfg) checkMe(); else show("setup");
+</script>
+</body>
+</html>
