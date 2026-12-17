@@ -3,58 +3,120 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#075e54">
+<meta name="theme-color" content="#070b1a">
 <title>صحابي</title>
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#e5ddd5;color:#111}
-header{background:#075e54;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
-header b{font-size:22px}header small{display:block;opacity:.9}
-button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-size:15px}
-.primary{background:#25d366;color:#063b2e;font-weight:700;width:100%}
-.ghost{background:rgba(255,255,255,.18);color:#fff}
-.card{background:#fff;border-radius:16px;padding:18px;margin:18px auto;max-width:430px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
-label{display:block;margin:12px 0 5px;font-weight:700}
-input{width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px}
-.tabs{display:flex;gap:8px;margin-bottom:8px}.tabs button{flex:1;background:#eee}.tabs button.on{background:#075e54;color:#fff}
-.note{font-size:13px;color:#555;line-height:1.7}.err{color:#b00020;min-height:20px;font-weight:700}
-.row{display:flex;gap:12px;align-items:center;background:#fff;padding:13px 16px;border-bottom:1px solid #e3e3e3;width:100%;text-align:right;border-radius:0}
-.av{width:48px;height:48px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}
-.meta{flex:1}.meta small{color:#666;display:block}
-#chat{display:none;flex-direction:column;height:calc(100dvh - 64px)}
+:root{--bg:#070b1a;--bg2:#0b1026;--card:#111736;--card2:#171f45;--line:#232b57;
+--gold:#e8b93e;--gold2:#f5d06f;--txt:#f4f1e6;--mut:#a7add0;--vio:#3b2a6d;--vio2:#4a3585}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+background:radial-gradient(1200px 600px at 80% -10%,#1a2150 0%,var(--bg) 55%);color:var(--txt);min-height:100dvh}
+header{background:rgba(9,13,34,.92);backdrop-filter:blur(8px);color:var(--txt);padding:14px 16px;
+display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5;
+border-bottom:1px solid var(--line)}
+header b{font-size:26px;letter-spacing:.5px}
+header small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.headbtns{display:flex;gap:5px;flex-wrap:nowrap;justify-content:flex-end;overflow-x:auto;scrollbar-width:none}
+button{cursor:pointer;border:0;border-radius:14px;padding:10px 14px;font-size:15px;font-family:inherit}
+.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a02;font-weight:800;width:100%;
+box-shadow:0 4px 16px rgba(232,185,62,.25)}
+.primary:active{transform:translateY(1px)}
+.ghost{background:var(--card2);color:var(--gold2);border:1px solid var(--line);border-radius:999px;padding:6px 9px;font-size:12px;white-space:nowrap}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
+border-radius:22px;padding:20px;margin:18px auto;max-width:430px;box-shadow:0 12px 34px rgba(0,0,0,.45)}
+.card h2{margin-top:0}
+label{display:block;margin:14px 0 6px;font-weight:700;color:var(--gold2)}
+input{width:100%;padding:13px;border:1px solid var(--line);border-radius:14px;font-size:16px;
+background:#0a0f2c;color:var(--txt);outline:none}
+input:focus{border-color:var(--gold)}
+input::placeholder{color:#6d74a3}
+.tabs{display:flex;gap:8px;margin-bottom:8px;background:#0a0f2c;padding:5px;border-radius:999px;border:1px solid var(--line)}
+.tabs button{flex:1;background:transparent;color:var(--mut);border-radius:999px}
+.tabs button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a02;font-weight:800}
+.note{font-size:13px;color:var(--mut);line-height:1.8}
+.err{color:#ff8a8a;min-height:20px;font-weight:700}
+.row{display:flex;gap:12px;align-items:center;background:transparent;color:var(--txt);padding:13px 16px;
+border-bottom:1px solid rgba(35,43,87,.6);width:100%;text-align:right;border-radius:0}
+.row:active{background:rgba(232,185,62,.07)}
+.av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#6d4fc2,#3b2a6d);color:#fff;
+display:flex;align-items:center;justify-content:center;font-weight:800;font-size:21px;flex:none;
+border:2px solid rgba(232,185,62,.55)}
+.av.c1{background:linear-gradient(135deg,#2b5fc7,#173a7d)}
+.av.c2{background:linear-gradient(135deg,#c79a2b,#8a6410)}
+.av.c3{background:linear-gradient(135deg,#b03a7a,#6d1c49)}
+.av.c4{background:linear-gradient(135deg,#1f8a80,#0f5149)}
+.meta{flex:1;min-width:0}.meta b{font-size:17px}.meta small{color:var(--mut);display:block;margin-top:2px}
+#home{max-width:560px;margin:0 auto;padding-bottom:96px}
+#admin,#settings{margin-bottom:110px}
+.searchwrap{padding:6px 16px 12px}
+#search{border-radius:999px;background:#141b42;border-color:transparent;padding:13px 18px}
+.goldbtn{display:block;width:calc(100% - 32px);margin:16px;background:linear-gradient(180deg,var(--gold2),var(--gold));
+color:#241a02;font-weight:800;font-size:17px;padding:15px;border-radius:16px;box-shadow:0 6px 20px rgba(232,185,62,.28)}
+#chat{display:none;flex-direction:column;height:calc(100dvh - 73px);max-width:640px;margin:0 auto}
+.chathead{background:rgba(9,13,34,.95);border-bottom:1px solid var(--line)}
+.chathead .meta small{color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.chathead .meta b{white-space:nowrap}
+.encnote{margin:12px auto 2px;background:#141b42;border:1px solid var(--line);color:var(--mut);
+border-radius:14px;padding:9px 14px;font-size:13px;text-align:center;max-width:88%}
+.encnote b{color:var(--txt);display:block;font-size:14px}
 #msgs{flex:1;overflow:auto;padding:14px}
-.bubble{max-width:80%;padding:8px 11px;border-radius:10px;margin:7px 0;line-height:1.5;box-shadow:0 1px 1px rgba(0,0,0,.15);word-wrap:break-word}
-.out{background:#dcf8c6;margin-right:auto}.in{background:#fff;margin-left:auto}
-.who{font-size:12px;color:#075e54;font-weight:700}.tm{font-size:11px;color:#777;text-align:left}
-.bubble img{max-width:100%;border-radius:8px}.bubble audio{width:230px;max-width:100%}
-.bar{display:flex;gap:7px;padding:9px;background:#f0f0f0;align-items:center}
-.bar input{flex:1;border-radius:22px}.round{width:46px;height:46px;border-radius:50%;background:#25d366;color:#fff;font-size:19px;flex:none;padding:0}
-.iconbtn{background:#e7f6ee;font-size:19px;width:44px;height:44px;border-radius:50%;padding:0;flex:none}
-#callui{display:none;position:fixed;inset:0;background:#0b2e29;color:#fff;z-index:20;text-align:center;padding:24px}
-#remote{width:100%;max-height:62dvh;background:#000;border-radius:16px}
-#local{width:110px;border-radius:12px;position:absolute;bottom:120px;left:18px;border:2px solid #fff}
+.bubble{max-width:80%;padding:9px 13px;border-radius:18px;margin:7px 0;line-height:1.55;
+box-shadow:0 3px 10px rgba(0,0,0,.35);word-wrap:break-word;color:var(--txt)}
+.out{background:linear-gradient(180deg,var(--vio2),var(--vio));margin-right:auto;border-bottom-left-radius:6px}
+.in{background:#1a2150;margin-left:auto;border-bottom-right-radius:6px}
+.who{font-size:12px;color:var(--gold2);font-weight:700}
+.tm{font-size:11px;color:#9aa1c7;text-align:left;margin-top:3px}
+.ticks{color:var(--gold);font-weight:800;letter-spacing:-2px}
+.bubble img{max-width:100%;border-radius:12px}.bubble audio{width:230px;max-width:100%}
+.bar{display:flex;gap:7px;padding:10px;background:rgba(9,13,34,.95);align-items:center;border-top:1px solid var(--line)}
+.bar input{flex:1;border-radius:999px;background:#141b42;border-color:transparent;padding:13px 18px}
+.round{width:50px;height:50px;border-radius:50%;background:linear-gradient(180deg,var(--gold2),var(--gold));
+color:#241a02;font-size:19px;flex:none;padding:0;box-shadow:0 4px 14px rgba(232,185,62,.35)}
+.iconbtn{background:#1a2150;color:var(--gold2);font-size:18px;width:44px;height:44px;border-radius:50%;padding:0;flex:none;border:1px solid var(--line)}
+.callpill{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a02;font-weight:800;
+border-radius:999px;padding:9px 16px;font-size:14px;flex:none}
+#callui{display:none;position:fixed;inset:0;background:radial-gradient(800px 500px at 50% 0%,#1a2150,var(--bg));color:var(--txt);z-index:20;text-align:center;padding:24px}
+#remote{width:100%;max-height:62dvh;background:#000;border-radius:18px;border:1px solid var(--line)}
+#local{width:110px;border-radius:14px;position:absolute;bottom:120px;left:18px;border:2px solid var(--gold)}
 .callbtns{display:flex;justify-content:center;gap:14px;margin-top:18px}
 .callbtns button{width:60px;height:60px;border-radius:50%;font-size:24px}
-.end{background:#e53935;color:#fff}.ok{background:#25d366;color:#fff}.ctl{background:#ffffff33;color:#fff}
+.end{background:#e53935;color:#fff}.ok{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a02}
+.ctl{background:#1a2150;color:var(--txt);border:1px solid var(--line)}
 .hidden{display:none!important}
-#stories{display:flex;gap:12px;overflow-x:auto;padding:14px;background:#fff;border-bottom:1px solid #e3e3e3}
-.story{text-align:center;background:none;padding:0;flex:none;width:66px}
-.story .ring{width:58px;height:58px;border-radius:50%;border:3px solid #25d366;display:flex;align-items:center;justify-content:center;font-size:24px;background:#e7f6ee;margin:auto}
-.story small{display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#storyView{display:none;position:fixed;inset:0;background:#000;color:#fff;z-index:25;padding:22px;text-align:center}
-#storyView img{max-width:100%;max-height:72dvh;border-radius:14px}
+#stories{display:flex;gap:14px;overflow-x:auto;padding:16px 16px 8px;scrollbar-width:none}
+#stories::-webkit-scrollbar{display:none}
+.story{text-align:center;background:none;padding:0;flex:none;width:70px;color:var(--txt)}
+.story .ring{width:62px;height:62px;border-radius:50%;border:3px solid var(--gold);
+display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;
+background:linear-gradient(135deg,#6d4fc2,#3b2a6d);color:#fff;margin:auto;box-shadow:0 0 0 3px #0b1026,0 4px 14px rgba(0,0,0,.4)}
+.story small{display:block;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+#storyView{display:none;position:fixed;inset:0;background:#05070f;color:var(--txt);z-index:25;padding:22px;text-align:center}
+#storyView img{max-width:100%;max-height:72dvh;border-radius:16px}
 #storyView .txt{font-size:28px;line-height:1.6;padding:60px 10px}
 .reactbar{margin-top:5px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
-.reactbar button{background:#ffffffaa;border-radius:14px;padding:2px 8px;font-size:14px}
-#lock{display:none;position:fixed;inset:0;background:#075e54;color:#fff;z-index:30;padding:30px;text-align:center}
+.reactbar button{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:2px 8px;font-size:14px}
+#lock{display:none;position:fixed;inset:0;background:radial-gradient(800px 500px at 50% 0%,#1a2150,var(--bg));color:var(--txt);z-index:30;padding:30px;text-align:center}
 #lock input{max-width:240px;margin:14px auto;text-align:center;font-size:22px;letter-spacing:6px}
+#bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;justify-content:space-around;
+background:rgba(8,11,30,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+#bottomnav button{background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;
+font-size:12px;padding:5px 14px;border-radius:14px}
+#bottomnav .ic{width:26px;height:26px;border:2px solid currentColor;border-radius:50%;
+display:flex;align-items:center;justify-content:center;font-size:13px}
+#bottomnav button.on{color:var(--gold)}
+.setrow{display:flex;gap:12px;align-items:center;width:100%;text-align:right;background:#141b42;color:var(--txt);
+border:1px solid var(--line);border-radius:16px;padding:15px 16px;margin:10px 0;font-size:16px;font-weight:700}
+.setrow small{display:block;color:var(--mut);font-weight:400;font-size:12px;margin-top:2px}
+.setrow .ic{font-size:22px}
 </style>
 </head>
 <body>
 <header>
   <div><b>صحابي</b><small>شات خاص مشفر طرف-لطرف بين محمد وصحابه بس 🔒</small></div>
-  <div>
+  <div class="headbtns" id="headBtns">
     <button class="ghost hidden" id="keyBtn">🔑 مفاتيحي</button>
     <button class="ghost hidden" id="lockBtn">🔒 القفل</button>
     <button class="ghost hidden" id="adminBtn">الدعوات</button>
@@ -107,10 +169,12 @@ input{width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size
 
 <section id="home" class="hidden">
   <div id="stories"></div>
-  <button class="row" onclick="openChat(null,'لمة الصحاب')">
+  <div class="searchwrap"><input id="search" placeholder="ابحث عن صاحبك" autocomplete="off"></div>
+  <button class="row" id="groupRow" onclick="openChat(null,'لمة الصحاب')">
     <span class="av">👥</span><span class="meta"><b>لمة الصحاب</b><small>الجروب كله هنا</small></span>
   </button>
   <div id="friends"></div>
+  <button class="goldbtn hidden" id="goldInviteBtn" onclick="document.getElementById('adminBtn').click()">الدعوات: وافق على صحابك</button>
   <p class="note" style="padding:14px">🔒 كل الرسايل والصور والفويس والستوري مشفرة طرف-لطرف على الأجهزة. المكالمات مشفرة في النقل بين الجهازين (WebRTC) وبتشتغل وانت فاتح التطبيق. مفيش إشعارات والتطبيق مقفول. اعمل نسخة احتياطية من مفتاحك من زرار «🔑 مفاتيحي» فوق.</p>
 </section>
 
@@ -129,14 +193,32 @@ input{width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size
   <button class="primary" style="margin-top:14px" onclick="show('home');loadFriends()">رجوع</button>
 </section>
 
+<section id="settings" class="card hidden">
+  <h2>الإعدادات ⚙️</h2>
+  <button class="setrow" onclick="document.getElementById('keyBtn').click()"><span class="ic">🔑</span><span>مفاتيحي<small>نسخة احتياطية من مفتاح التشفير واستيراده</small></span></button>
+  <button class="setrow" onclick="document.getElementById('lockBtn').click()"><span class="ic">🔒</span><span>قفل البرنامج<small>بصمة الوش / البصمة أو رقم سري</small></span></button>
+  <button class="setrow" id="setAdminBtn" onclick="document.getElementById('adminBtn').click()"><span class="ic">✉️</span><span>الدعوات والموافقة<small>كود الدعوة ولينك الدعوة والمستنيين موافقتك</small></span></button>
+  <button class="setrow" onclick="document.getElementById('logoutBtn').click()"><span class="ic">🚪</span><span>خروج<small>تسجيل الخروج من الحساب على الجهاز ده</small></span></button>
+  <p class="note">🔒 التشفير طرف-لطرف: الرسايل والصور والفويس والستوري بتتشفر على جهازك قبل ما تتبعت، والسيرفر بيخزن نص مشفر بس. مفتاحك الخاص ما بيطلعش من جهازك — اعمل نسخة احتياطية من «مفاتيحي» وحطها في مكان أمان.</p>
+  <button class="primary" style="margin-top:10px" onclick="show('home');loadFriends();loadStories()">رجوع للشاتات</button>
+</section>
+
+<nav id="bottomnav" class="hidden">
+  <button id="navChats" class="on" onclick="show('home');loadFriends();loadStories()"><span class="ic">💬</span>الشاتات</button>
+  <button id="navStory" onclick="show('home');loadStories();document.getElementById('stories').scrollIntoView({behavior:'smooth'})"><span class="ic">◎</span>ستوري</button>
+  <button id="navInvites" onclick="document.getElementById('adminBtn').click()"><span class="ic">✉️</span>الدعوات</button>
+  <button id="navSettings" onclick="show('settings')"><span class="ic">⚙️</span>الإعدادات</button>
+</nav>
+
 <section id="chat">
-  <div class="row">
+  <div class="row chathead">
     <button class="iconbtn" onclick="closeChat()">‹</button>
     <span class="meta"><b id="chatTitle"></b><small id="chatSub"></small></span>
     <button class="iconbtn hidden" id="safetyBtn" title="رقم الأمان">🛡️</button>
-    <button class="iconbtn hidden" id="audioCallBtn" title="مكالمة صوت">📞</button>
-    <button class="iconbtn hidden" id="videoCallBtn" title="مكالمة فيديو">🎥</button>
+    <button class="callpill hidden" id="audioCallBtn" title="مكالمة صوت">صوت 📞</button>
+    <button class="callpill hidden" id="videoCallBtn" title="مكالمة فيديو">فيديو 🎥</button>
   </div>
+  <div class="encnote"><b>🔒 الرسايل مشفرة طرف-لطرف</b>محدش يقدر يقراها غيركم</div>
   <div id="msgs"></div>
   <div class="bar">
     <button class="iconbtn" id="photoBtn" title="صورة">🖼️</button>
@@ -218,8 +300,14 @@ async function rpc(name, args) {
 }
 const $ = id => document.getElementById(id);
 function show(id) {
-  ["setup","auth","pending","home","admin"].forEach(x => $(x).classList.toggle("hidden", x !== id));
+  ["setup","auth","pending","home","admin","settings"].forEach(x => $(x).classList.toggle("hidden", x !== id));
   $("chat").style.display = "none";
+  const nav = $("bottomnav");
+  nav.classList.toggle("hidden", !["home","admin","settings"].includes(id) || !me || me.status !== "approved");
+  $("navChats").classList.toggle("on", id === "home");
+  $("navInvites").classList.toggle("on", id === "admin");
+  $("navSettings").classList.toggle("on", id === "settings");
+  $("navStory").classList.remove("on");
 }
 function esc(s){const d=document.createElement("div");d.textContent=s||"";return d.innerHTML}
 function inviteLink(){
@@ -281,8 +369,12 @@ async function checkMe(){
 async function afterLogin(){
   $("logoutBtn").classList.remove("hidden");
   $("adminBtn").classList.toggle("hidden", me.role !== "owner");
+  $("goldInviteBtn").classList.toggle("hidden", me.role !== "owner");
+  $("setAdminBtn").classList.toggle("hidden", me.role !== "owner");
+  $("navInvites").classList.toggle("hidden", me.role !== "owner");
   $("lockBtn").classList.remove("hidden");
   $("keyBtn").classList.remove("hidden");
+  $("headBtns").classList.toggle("hidden", me.status === "approved");
   if (me.status !== "approved") return show("pending");
   show("home");
   try { await initIdentity(); } catch(e){ alert("مشكلة في مفتاح التشفير: " + e.message); }
@@ -299,7 +391,7 @@ async function loadFriends(){
     $("friends").innerHTML = list.map(u => {
       const online = !!u.online;
       return `<button class="row" onclick="openChat('${u.id}','${esc(u.display_name)}')">
-        <span class="av">${esc(u.display_name[0]||"؟")}</span>
+        <span class="av c${(u.display_name.charCodeAt(0)||0)%5}">${esc(u.display_name[0]||"؟")}</span>
         <span class="meta"><b>${esc(u.display_name)}</b>
         <small>${online ? "🟢 موجود دلوقتي" : "مش موجود دلوقتي"}</small></span></button>`;
     }).join("") || '<p class="note" style="padding:14px">لسه مفيش صحاب موافق عليهم.</p>';
@@ -378,7 +470,7 @@ async function loadMsgs(){
       inner += `<div class="reactbar"><span>${reacts}</span>
         ${["❤️","😂","👍","😮","😢","🙏"].map(e =>
           `<button onclick="react(${m.id},'${e}')">${e}</button>`).join("")}</div>`;
-      inner += `<div class="tm">${time}</div>`;
+      inner += `<div class="tm">${time}${mine ? ' <span class="ticks">✓✓</span>' : ""}</div>`;
       const d = document.createElement("div");
       d.className = "bubble " + (mine ? "out" : "in"); d.innerHTML = inner;
       $("msgs").appendChild(d);
@@ -930,6 +1022,13 @@ async function unlockPin(){
 if (localStorage.getItem("sahaby_pin")) $("lock").style.display = "block";
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+$("search").addEventListener("input", e => {
+  const q = e.target.value.trim();
+  document.querySelectorAll("#friends .row").forEach(r => {
+    r.style.display = !q || r.textContent.includes(q) ? "" : "none";
+  });
+  $("groupRow").style.display = !q || "لمة الصحاب".includes(q) ? "" : "none";
+});
 if (cfg) checkMe(); else show("setup");
 </script>
 </body>
